@@ -260,3 +260,8 @@ body[data-view="pide"], .d-pide { --door: #16171a; --door-ink: #fff; }
 .doors .d-pide { grid-column: 1 / -1; min-height: 4.5rem; border: 1px solid #ffffff55; }
 body > nav a { min-width: 0; }
 .art-cocina { --art: url(art/cocina.svg); }
+.skybox { position: relative; }
+.where { position: absolute; left: 0; bottom: .5rem; padding: .15rem .6rem; border-radius: .4rem; background: #16171ad9; color: #fff; font-weight: 700; font-size: .95rem; }
+.where[hidden] { display: none; }
+.stage-link .ask-today { margin: .8rem 0 0; font-weight: 600; }
+.stage-link .ask-today + h2 { margin-top: 0; }

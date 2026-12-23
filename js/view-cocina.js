@@ -92,6 +92,25 @@ async function inbox() {
 
 const bullets = (title, items, cls) => items.length > 0 && h('section', { class: cls || 'panel' }, h('h3', null, title), h('ul', null, items.map((x) => h('li', null, x))));
 
+/** Copia la comida a Casa → Recetas, que no se borra sola. */
+function keepRecipe(p) {
+  const recipe = {
+    id: newId(), name: p.plato, photo: null,
+    ingredients: p.ingredientes.map((i) => `${i.cantidad} ${i.nombre}`.trim()).join('\n'),
+    steps: [
+      ...p.descongelar.map((x) => `Descongelar: ${x}`),
+      ...p.pasos.map((x, i) => `${i + 1}. ${x}`),
+      ...p.para_luego.map((x) => `Para más tarde: ${x}`),
+      ...p.no_echar.map((x) => `Ojo: ${x}`),
+    ].join('\n'),
+  };
+  state.recipes.unshift(recipe);
+  p.saved = recipe.id;
+  save();
+  toast('Guardada en Casa, en Recetas.');
+  render();
+}
+
 function plan(p) {
   const next = p.pasos.findIndex((_, i) => !p.done.includes(i));
   const where = (d) => (d === 'no lo ha dicho' ? '' : ` · ${d}`);
@@ -110,6 +129,9 @@ function plan(p) {
           onchange: (e) => { p.done = e.target.checked ? [...p.done, i] : p.done.filter((x) => x !== i); save(); render(); },
         }), h('span', null, `${i + 1}. ${s}`))),
       h('button', { class: 'wide', onclick: () => say(next < 0 ? 'Ya está todo hecho.' : p.pasos[next]) }, 'Léeme el siguiente paso')),
+    state.recipes.some((r) => r.id === p.saved)
+      ? h('p', { class: 'muted' }, 'Guardada en Casa, en Recetas.')
+      : h('button', { class: 'wide', onclick: () => keepRecipe(p) }, 'Guardar en Recetas'),
     bullets('Pregúntale a ama', p.preguntar),
     bullets('Consejos (esto no lo ha dicho ella)', p.consejos),
     p.transcripcion && h('details', null, h('summary', null, 'Lo que ha dicho'), h('p', { class: 'pre' }, p.transcripcion)),

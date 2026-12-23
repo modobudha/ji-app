@@ -10,7 +10,7 @@ export const setRender = (f) => { render = f; };
 const COVER = 'portada';
 
 /** Pinta en cuanto llega el tiempo, sin retrasar los botones. */
-async function fill(box, head, sky) {
+async function fill(box, head, sky, where) {
   const dates = Array.from({ length: 7 }, (_, i) => L.addDays(today(), i));
   const days = await Promise.all(dates.map(async (d) => {
     const kind = L.dayKind(state.days, d);
@@ -30,6 +30,8 @@ async function fill(box, head, sky) {
     else if ((now.best?.score ?? 0) < 65) scene = 'nubes';
   }
   sky.src = `art/cielo-${scene}.svg`;
+  // En guardia el dibujo es un casco, no el cielo.
+  where.hidden = scene === 'guardia';
   head.textContent = now.kind === 'guardia' ? 'Hoy, guardia'
     : now.pick ? `Hoy sales a las ${now.pick.from}:00`
       : now.best ? `Hoy, ${L.label(now.best.score).toLowerCase()}: ${now.best.from}:00 a ${now.best.to}:00`
@@ -69,12 +71,13 @@ export async function inicio() {
   const head = h('h2', null, 'Mirando el tiempo…');
   const box = h('ul', { class: 'profile' });
   const sky = h('img', { class: 'sky', alt: '', width: 360, height: 140, src: 'art/cielo-nubes.svg' });
-  fill(box, head, sky).catch(() => { head.textContent = 'No he podido mirar el tiempo'; });
+  const where = h('span', { class: 'where' }, `Tiempo en ${placeFor(today()).name}`);
+  fill(box, head, sky, where).catch(() => { head.textContent = 'No he podido mirar el tiempo'; });
   const [img, change, input] = await cover();
   return [
-    sky,
+    h('div', { class: 'skybox' }, sky, where),
     img,
-    h('a', { href: '#semana', class: 'stage-link' }, head, box),
+    h('a', { href: '#semana', class: 'stage-link' }, h('p', { class: 'ask-today' }, '¿Quieres salir hoy en bici?'), head, box),
     h('nav', { class: 'doors', 'aria-label': 'Apartados' },
       door('#grabar', 'Salir en bici', 'Abre Strava y graba', 'd-semana'),
       door('#semana', 'El tiempo', 'Cuándo salir', 'd-tiempo'),
