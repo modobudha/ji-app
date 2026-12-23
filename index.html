@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; connect-src 'self' https://api.web3forms.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://www.strava.com https://search.openfoodfacts.org https://api.groq.com; media-src blob:; img-src 'self' data: blob: https://images.openfoodfacts.org; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#141414">
+  <title>JI.app</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="font.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header>
+    <a class="home" href="#inicio" aria-label="Inicio">‹ <img src="icons/logo.svg" alt="" width="40" height="40"></a>
+    <h1><img src="icons/logo.svg" alt="" width="44" height="44">JI.app</h1>
+    <a href="#ajustes" aria-label="Ajustes" title="Ajustes"><i class="ic ic-ajustes" aria-hidden="true"></i></a>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <p id="toast" role="status"></p>
+  <nav aria-label="Principal">
+    <a href="#grabar" aria-label="Salir en bici" title="Salir en bici"><i class="ic ic-semana" aria-hidden="true"></i></a>
+    <a href="#semana" aria-label="El tiempo" title="El tiempo"><i class="ic ic-tiempo" aria-hidden="true"></i></a>
+    <a href="#calendario" aria-label="Calendario" title="Calendario"><i class="ic ic-calendario" aria-hidden="true"></i></a>
+    <a href="#bici" aria-label="Bici" title="Bici"><i class="ic ic-bici" aria-hidden="true"></i></a>
+    <a href="#compra" aria-label="Compra" title="Compra"><i class="ic ic-compra" aria-hidden="true"></i></a>
+    <a href="#cocina" aria-label="Cocina" title="Cocina"><i class="ic ic-cocina" aria-hidden="true"></i></a>
+    <a href="#casa" aria-label="Casa" title="Casa"><i class="ic ic-casa" aria-hidden="true"></i></a>
+    <a href="#salsa" aria-label="Baile" title="Baile"><i class="ic ic-baile" aria-hidden="true"></i></a>
+  </nav>
+  <dialog id="welcome" aria-labelledby="w-title">
+    <h2 id="w-title">Zorionak, aita</h2>
+    <p>Este año Olentzero te trae una cosa hecha en casa: tus guardias, tus planes y el tiempo, juntos, para saber cuándo coger la bici.</p>
+    <p>Empieza por «Guardias» y marca las tuyas. Lo demás viene solo.</p>
+    <form method="dialog">
+      <button class="primary wide">Vamos</button>
+    </form>
+  </dialog>
+  <noscript>Esta app necesita JavaScript.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
