@@ -61,6 +61,7 @@ async function cover() {
   return [
     photo && h('img', { class: 'cover', src: photo.data, alt: 'Foto de portada' }),
     h('label', { class: 'button ghost wide', for: 'cover' }, photo ? 'Cambiar la foto' : 'Poner una foto aquí'), input,
+    photo && h('button', { class: 'ghost wide', onclick: async () => { if (confirm('¿Quitar la foto de la portada?')) { await photos.del(COVER); render(); } } }, 'Quitar la foto'),
   ];
 }
 
@@ -72,7 +73,7 @@ export async function inicio() {
   const sky = h('div', { class: 'sky' });
   const where = h('span', { class: 'where' }, `Tiempo en ${placeFor(today()).name}`);
   fill(box, head, sky, where).catch(() => { head.textContent = 'No he podido mirar el tiempo'; });
-  const [img, change, input] = await cover();
+  const [img, change, input, remove] = await cover();
   return [
     h('div', { class: 'skybox' }, sky, where),
     img,
@@ -87,6 +88,6 @@ export async function inicio() {
       door('#salsa', 'Baile', 'Salsa y bachata', 'd-baile'),
       door('#casa', 'Casa', 'Tareas, recetas y fotos', 'd-casa', 'tareas'),
       door('#pide', 'Pídele a tu hijo', 'Cambios e ideas', 'd-pide')),
-    change, input,
+    change, input, remove,
   ];
 }
