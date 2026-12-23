@@ -55,7 +55,7 @@ async function inbox() {
     });
     const text = h('textarea', { id: 'said', rows: 4, placeholder: 'Por ejemplo: saca el pollo del congelador…' });
     return [
-      h('p', null, 'En WhatsApp, mantén pulsado su audio, toca Compartir y elige JI.app.'),
+      h('p', null, 'En WhatsApp, mantén pulsado su audio, toca Compartir y elige J.bizi.'),
       h('label', { class: 'button primary wide', for: 'aud' }, 'Elegir un audio'), file,
       h('form', { onsubmit: async (e) => { e.preventDefault(); if (!text.value.trim()) return; await keep(text.value, 'text/plain;charset=utf-8'); render(); } },
         h('label', { for: 'said' }, 'O pega aquí el mensaje'), text, h('button', null, 'Usar este texto')),

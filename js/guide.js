@@ -4,7 +4,7 @@ import { state, save, h } from './core.js';
 // Cada paso: [elemento que señala (o null), título, texto]
 const TOUR = [
   ['.skybox', 'El dibujo de arriba', 'Cambia con el tiempo de hoy: sol, nubes o lluvia. Los días de guardia sale tu casco.'],
-  ['.stage-link', 'Tu semana', 'Si hoy puedes salir y a qué hora. Cada monte es un día: cuanto más alto, mejor. A rayas, guardia. Tócalo para ver el detalle.'],
+  ['.stage-link', 'Tu semana', 'Si hoy puedes salir y a qué hora. Cada monte es un día: cuanto más alto, mejor. El casco es guardia y la bandera, una salida apuntada. Tócalo para ver el detalle.'],
   ['.d-semana', 'Salir en bici', 'Abre Strava para grabar tu salida.'],
   ['.d-tiempo', 'El tiempo', 'Qué días y a qué horas conviene salir.'],
   ['.d-calendario', 'Guardias', 'Empieza por aquí: con tus guardias la app sabe cuándo estás libre.'],
@@ -51,7 +51,7 @@ export const HELP = {
   ]],
   cocina: ['Cocina', [
     [null, '1. Entra en WhatsApp y mantén pulsado el audio de ama.'],
-    [null, '2. Toca Compartir y elige JI.app. Si no la ves, busca en «Más».'],
+    [null, '2. Toca Compartir y elige J.bizi. Si no la ves, busca en «Más».'],
     [null, '3. Los pasos salen solos. Para guardar la receta, «Guardar en Recetas».'],
     ['label[for="aud"]', 'También puedes elegir aquí un audio guardado.'],
   ]],
@@ -88,9 +88,14 @@ const close = () => box.close();
 
 /** Coloca el bocadillo junto al elemento, con la flecha apuntándole. */
 function place() {
-  const r = lit?.getBoundingClientRect();
+  let r = lit?.getBoundingClientRect();
   const gap = 16;
   const { offsetWidth: w, offsetHeight: high } = box;
+  // Si no cabe ni encima ni debajo, se sube lo señalado (bajo la cabecera) para dejar sitio.
+  if (r && r.top < high + gap + 8 && r.bottom + gap + high + 8 > innerHeight) {
+    scrollBy(0, r.top - (document.querySelector('header')?.offsetHeight || 0) - 8);
+    r = lit.getBoundingClientRect();
+  }
   const left = (document.documentElement.clientWidth - w) / 2;
   box.classList.remove('below', 'above');
   let top = (innerHeight - high) / 2;

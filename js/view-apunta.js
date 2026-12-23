@@ -84,7 +84,7 @@ async function confirmAll() {
       state.picks[x.fecha] = { from: x.desde, to: x.hasta };
       delete day(x.fecha).skip;
     } else {
-      try { await send(KEY, { email: state.email || SENDERS[0], subject: 'Sugerencia desde JI.app', message: texto }); }
+      try { await send(KEY, { email: state.email || SENDERS[0], subject: 'Sugerencia desde J.bizi', message: texto }); }
       catch { left.push(x); continue; }
     }
     saved++;

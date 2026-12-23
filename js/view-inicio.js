@@ -2,6 +2,7 @@
 import * as L from './logic.js';
 import { state, today, h, forecast, photos, shrink, toast, fmtDay, newId } from './core.js';
 import { placeFor } from './view-bici.js';
+import { profileSvg } from './profile.js';
 import { openTab } from './view-casa.js';
 
 let render = () => {};
@@ -9,28 +10,35 @@ export const setRender = (f) => { render = f; };
 
 const COVER = 'portada';
 
+/** El cielo de un día según la previsión de 9 a 19. */
+function weather(fc, date, score) {
+  if (!fc) return 'nubes';
+  const hours = (key) => fc.data.hourly.time.flatMap((t, i) => (t.startsWith(date) && t.slice(11, 13) >= '09' && t.slice(11, 13) <= '19' ? [fc.data.hourly[key][i] || 0] : []));
+  if (hours('precipitation').reduce((a, v) => a + v, 0) >= 1 || Math.max(0, ...hours('precipitation_probability')) >= 60) return 'lluvia';
+  return score < 65 ? 'nubes' : 'sol';
+}
+
 /** Pinta en cuanto llega el tiempo, sin retrasar los botones. */
 async function fill(box, head, sky, where) {
   const dates = Array.from({ length: 7 }, (_, i) => L.addDays(today(), i));
   const days = await Promise.all(dates.map(async (d) => {
     const kind = L.dayKind(state.days, d);
-    const fc = kind === 'guardia' || state.days[d]?.skip ? null : await forecast(placeFor(d));
+    const skip = state.days[d]?.skip;
+    const fc = kind === 'guardia' || skip ? null : await forecast(placeFor(d));
     const pick = state.picks[d];
     const best = fc && L.slotsFor(d, state.days, fc.data, { hours: state.hours })[0];
-    return { d, kind, pick, best, skip: state.days[d]?.skip, noData: kind !== 'guardia' && !state.days[d]?.skip && !fc };
+    const score = best?.score ?? (pick ? 70 : 0);
+    const what = kind === 'guardia' ? 'guardia' : pick ? 'salida apuntada' : best ? L.label(best.score) : 'sin hueco';
+    return {
+      d, kind, pick, best, score, skip, noData: kind !== 'guardia' && !skip && !fc,
+      sky: fc && weather(fc, d, score), letter: fmtDay(d, { weekday: 'narrow' }), label: `${fmtDay(d)}: ${what}`,
+    };
   }));
   const [now] = days;
-  // La escena de arriba según el día: casco si hay guardia; si no, lo que diga el cielo de 9 a 19.
-  let scene = 'sol';
-  if (now.kind === 'guardia') scene = 'guardia';
-  else {
-    const fc = await forecast(placeFor(now.d));
-    const hours = (key) => (fc?.data.hourly.time || []).flatMap((t, i) => (t.startsWith(now.d) && t.slice(11, 13) >= '09' && t.slice(11, 13) <= '19' ? [fc.data.hourly[key][i] || 0] : []));
-    if (!fc || hours('precipitation').reduce((a, v) => a + v, 0) >= 1 || Math.max(0, ...hours('precipitation_probability')) >= 60) scene = fc ? 'lluvia' : 'nubes';
-    else if ((now.best?.score ?? 0) < 65) scene = 'nubes';
-  }
-  sky.src = `art/cielo-${scene}.svg`;
-  // En guardia el dibujo es un casco, no el cielo.
+  // En guardia el dibujo es un casco, no el cielo. Si hoy no se ha pedido la previsión (no sale), se pide aquí.
+  const scene = now.kind === 'guardia' ? 'guardia' : now.sky || weather(await forecast(placeFor(now.d)), now.d, now.score);
+  // Como <img> se queda quieto y <object> no pasa por el service worker (sin red no saldría).
+  sky.replaceChildren(h('iframe', { src: `art/cielo-${scene}.svg`, 'aria-hidden': 'true', tabindex: -1 }));
   where.hidden = scene === 'guardia';
   head.textContent = now.kind === 'guardia' ? 'Hoy, guardia'
     : now.pick ? `Hoy sales a las ${now.pick.from}:00`
@@ -38,16 +46,7 @@ async function fill(box, head, sky, where) {
         : now.skip ? 'Hoy no sales'
           : now.noData ? 'Sin previsión del tiempo'
             : 'Hoy no queda hueco';
-  box.replaceChildren(...days.map((x) => {
-    const score = x.best?.score ?? (x.pick ? 70 : 0);
-    const what = x.kind === 'guardia' ? 'guardia' : x.best ? L.label(x.best.score) : x.pick ? 'apuntado' : 'sin hueco';
-    // Por la CSP no vale el atributo style: la altura se pone desde JS.
-    const peak = h('i');
-    peak.style.height = `${Math.max(8, score)}%`;
-    return h('li', { class: `${x.kind === 'guardia' ? 'g' : score >= 65 ? 'ok' : score >= 45 ? 'mid' : 'low'}${x.pick ? ' picked' : ''}`, 'aria-label': `${fmtDay(x.d)}: ${what}` },
-      peak,
-      h('span', { 'aria-hidden': 'true' }, fmtDay(x.d, { weekday: 'narrow' })));
-  }));
+  box.innerHTML = profileSvg(days);
 }
 
 async function cover() {
@@ -69,8 +68,8 @@ const door = (href, name, note, cls, tab) => h('a', { href, class: `door ${cls}`
 
 export async function inicio() {
   const head = h('h2', null, 'Mirando el tiempo…');
-  const box = h('ul', { class: 'profile' });
-  const sky = h('img', { class: 'sky', alt: '', width: 360, height: 140, src: 'art/cielo-nubes.svg' });
+  const box = h('div', { class: 'profile' });
+  const sky = h('div', { class: 'sky' });
   const where = h('span', { class: 'where' }, `Tiempo en ${placeFor(today()).name}`);
   fill(box, head, sky, where).catch(() => { head.textContent = 'No he podido mirar el tiempo'; });
   const [img, change, input] = await cover();

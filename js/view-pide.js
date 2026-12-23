@@ -11,7 +11,7 @@ let other = false;
 export async function send(key, { email, subject, message }) {
   // Como formulario, no como JSON: así el navegador no hace la consulta previa, que el servicio rechaza.
   const body = new FormData();
-  for (const [k, x] of Object.entries({ access_key: key, from_name: 'JI.app', email, subject, message })) if (x) body.append(k, x);
+  for (const [k, x] of Object.entries({ access_key: key, from_name: 'J.bizi', email, subject, message })) if (x) body.append(k, x);
   const r = await fetch('https://api.web3forms.com/submit', {
     method: 'POST',
     headers: { accept: 'application/json' },

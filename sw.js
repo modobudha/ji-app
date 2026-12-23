@@ -1,7 +1,7 @@
 // Primero la red (así llegan las mejoras) y, sin conexión, la copia guardada.
-const CACHE = 'aita-v27';
+const CACHE = 'aita-v28';
 const FILES = ['./', 'index.html', 'app.css', 'font.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/logo.svg', ...['semana', 'calendario', 'bici', 'compra', 'cocina', 'baile', 'casa'].map((n) => `icons/s/${n}.svg`),
-  'js/app.js', 'js/core.js', 'js/logic.js', 'js/view-bici.js', 'js/view-casa.js', 'js/strava.js', 'js/salsa.js', 'js/compra.js', 'js/view-compra.js', 'js/cocina.js', 'js/view-cocina.js', 'js/view-inicio.js', 'js/view-sesiones.js', 'js/view-grabar.js', 'js/view-carnet.js', 'js/view-pide.js', 'js/guide.js', 'js/dictate.js', 'js/view-apunta.js',
+  'js/app.js', 'js/core.js', 'js/logic.js', 'js/view-bici.js', 'js/view-casa.js', 'js/strava.js', 'js/salsa.js', 'js/compra.js', 'js/view-compra.js', 'js/cocina.js', 'js/view-cocina.js', 'js/view-inicio.js', 'js/view-sesiones.js', 'js/view-grabar.js', 'js/view-carnet.js', 'js/view-pide.js', 'js/guide.js', 'js/dictate.js', 'js/view-apunta.js', 'js/profile.js',
   ...['bici', 'tiempo', 'calendario', 'cesta', 'casa', 'baile', 'cielo-sol', 'cielo-nubes', 'cielo-lluvia', 'cielo-guardia'].map((n) => `art/${n}.svg`), 'icons/s/tiempo.svg', 'icons/s/ajustes.svg', 'icons/s/pide.svg', 'art/salir.svg', 'art/cocina.svg', 'icons/maskable-192.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys()

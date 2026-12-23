@@ -1,1 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140"><rect width="360" height="140" fill="#7a1f14"/><rect y="112" width="360" height="28" fill="#16171a"/><g transform="translate(128 26)"><path fill="#e8361f" d="M10 76C10 26 30 8 52 8s42 18 42 68z"/><path fill="#f5c400" d="M46 6h12v36H46z"/><path fill="#f5c400" d="M40 40h24v20L52 68 40 60z"/><rect fill="#f4f5f6" x="0" y="74" width="104" height="12" rx="6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 160"><style>.spin{animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:center}
+.glow{animation:glow 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.d1{animation:drift 9s ease-in-out infinite alternate}.d2{animation:drift 14s ease-in-out infinite alternate-reverse}.d3{animation:drift 20s ease-in-out infinite alternate}
+.rain{animation:rain .7s linear infinite}
+.ripple{animation:ripple 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.flash{animation:flash 1s steps(1) infinite}.flash2{animation:flash 1s steps(1) -.5s infinite}
+.shine{animation:shine 3.5s ease-in-out infinite}
+.wave{animation:wave 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left}
+.flame{animation:flame .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{transform:scale(1.18);opacity:.55}}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(18px)}}
+@keyframes rain{from{transform:translate(4px,-10px);opacity:.2}30%{opacity:1}to{transform:translate(-8px,20px);opacity:.2}}
+@keyframes ripple{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
+@keyframes flash{50%{opacity:.15}}
+@keyframes shine{0%,60%{transform:translateX(-90px)}100%{transform:translateX(130px)}}
+@keyframes wave{to{transform:scaleX(.8) skewY(8deg)}}
+@keyframes flame{to{transform:scale(.85,1.12)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><defs><linearGradient id="g3a0d08" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3a0d08"/><stop offset="1" stop-color="#a3301f"/></linearGradient></defs><rect x="0" y="0" width="360" height="160" fill="url(#g3a0d08)" /><circle cx="180" cy="70" r="66" fill="#f5c400" class="glow" opacity=".18"/><clipPath id="h"><path transform="translate(126 34)" d="M10 74C10 24 30 6 54 6s44 18 44 68z"/></clipPath><g transform="translate(126 34) scale(1)"><path d="M10 74C10 24 30 6 54 6s44 18 44 68z" fill="#e8361f" /><path d="M22 66C22 34 32 18 46 13" fill="none" stroke="#ff8a75" stroke-width="6" stroke-linecap="round"/><path d="M46 6h16v30H46z" fill="#f5c400" /><path d="M38 36h32v22L54 70 38 58z" fill="#f5c400" stroke="#16171a" stroke-width="2"/><path d="M54 42q9 9 0 20q-9-11 0-20z" fill="#e8361f" /><rect x="0" y="72" width="110" height="13" fill="#f4f5f6" rx="6"/><path d="M14 85q40 22 82 0" fill="none" stroke="#16171a" stroke-width="4"/></g><g clip-path="url(#h)"><g class="shine"><path d="M170 30h16l-30 90h-16z" fill="#fff" opacity=".45"/></g></g><rect x="0" y="138" width="360" height="22" fill="#2b2f36" /></svg>
