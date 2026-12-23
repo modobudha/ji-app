@@ -9,6 +9,7 @@ import * as grabar from './view-grabar.js';
 import * as carnet from './view-carnet.js';
 import * as sesiones from './view-sesiones.js';
 import * as salsa from './salsa.js';
+import * as guide from './guide.js';
 import { pide } from './view-pide.js';
 import { cocina as kitchen } from './view-cocina.js';
 
@@ -52,7 +53,11 @@ async function render() {
   if (LEADS[name]) main.querySelector('h2')?.after(h('p', { class: 'lead' }, LEADS[name]));
   main.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; });
   if (key) main.querySelector(`[data-k="${key}"]`)?.focus({ preventScroll: true });
-  if (name !== shown) { window.scrollTo(0, 0); shown = name; }
+  const entered = name !== shown;
+  if (entered) { window.scrollTo(0, 0); shown = name; }
+  dispatchEvent(new Event('rendered'));
+  // La guía va después de la felicitación.
+  if (entered && state.welcomed) guide.firstTime(name);
 }
 
 // El enlace de salto no debe cambiar de pantalla.
@@ -66,11 +71,12 @@ sesiones.setRender(render);
 grabar.setRender(render);
 carnet.setRender(render);
 window.addEventListener('hashchange', render);
+document.getElementById('help').addEventListener('click', () => guide.help(route()));
 
 function welcome() {
   if (state.welcomed) return;
   const d = document.getElementById('welcome');
-  d.addEventListener('close', () => { state.welcomed = true; save(); });
+  d.addEventListener('close', () => { state.welcomed = true; save(); guide.firstTime(route()); });
   d.showModal();
 }
 
@@ -90,12 +96,19 @@ async function boot() {
   // Llega desde "Compartir" en WhatsApp.
   if (q.has('compartido')) {
     cocina.arrived();
+    // Ya sabe compartir: que la ayuda no tape los pasos.
+    (state.seen ||= {}).cocina = true;
     history.replaceState(null, '', `${location.pathname}#cocina`);
   }
   await render();
   welcome();
   strava.sync().then((updated) => updated && render(), (e) => toast(e.message));
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // Una versión nueva entra sola: se busca al volver a la app y se recarga al activarse.
+    const had = navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); }, { once: true });
+    navigator.serviceWorker.register('sw.js').then((reg) => document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); })).catch(() => {});
+  }
   navigator.storage?.persist?.();
 }
 

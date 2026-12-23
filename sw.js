@@ -1,9 +1,9 @@
 // Primero la red (así llegan las mejoras) y, sin conexión, la copia guardada.
-const CACHE = 'aita-v25';
+const CACHE = 'aita-v26';
 const FILES = ['./', 'index.html', 'app.css', 'font.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/logo.svg', ...['semana', 'calendario', 'bici', 'compra', 'cocina', 'baile', 'casa'].map((n) => `icons/s/${n}.svg`),
-  'js/app.js', 'js/core.js', 'js/logic.js', 'js/view-bici.js', 'js/view-casa.js', 'js/strava.js', 'js/salsa.js', 'js/compra.js', 'js/view-compra.js', 'js/cocina.js', 'js/view-cocina.js', 'js/view-inicio.js', 'js/view-sesiones.js', 'js/view-grabar.js', 'js/view-carnet.js', 'js/view-pide.js',
+  'js/app.js', 'js/core.js', 'js/logic.js', 'js/view-bici.js', 'js/view-casa.js', 'js/strava.js', 'js/salsa.js', 'js/compra.js', 'js/view-compra.js', 'js/cocina.js', 'js/view-cocina.js', 'js/view-inicio.js', 'js/view-sesiones.js', 'js/view-grabar.js', 'js/view-carnet.js', 'js/view-pide.js', 'js/guide.js',
   ...['bici', 'tiempo', 'calendario', 'cesta', 'casa', 'baile', 'cielo-sol', 'cielo-nubes', 'cielo-lluvia', 'cielo-guardia'].map((n) => `art/${n}.svg`), 'icons/s/tiempo.svg', 'icons/s/ajustes.svg', 'icons/s/pide.svg', 'art/salir.svg', 'art/cocina.svg', 'icons/maskable-192.png'];
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys()
   // Solo las nuestras: en github.io el origen se comparte con otros proyectos.
   .then((keys) => Promise.all(keys.filter((k) => k.startsWith('aita-') && k !== CACHE).map((k) => caches.delete(k))))
@@ -29,7 +29,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method === 'POST' && url.origin === location.origin && url.pathname.endsWith('/compartir')) return e.respondWith(receive(e.request));
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then((r) => {
+  // no-cache: GitHub Pages deja reutilizar 10 minutos; así se pregunta siempre si ha cambiado.
+  e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).then((r) => {
     if (r.ok && !url.search) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
     return r;
   }).catch(() => caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true }))));

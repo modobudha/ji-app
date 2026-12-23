@@ -265,3 +265,17 @@ body > nav a { min-width: 0; }
 .where[hidden] { display: none; }
 .stage-link .ask-today { margin: .8rem 0 0; font-weight: 600; }
 .stage-link .ask-today + h2 { margin-top: 0; }
+
+/* Ayuda: el «?» y los bocadillos */
+.tools { display: flex; align-items: center; gap: .25rem; }
+header #help { width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; justify-content: center; background: none; color: inherit; border: 0; position: relative; font-weight: 700; font-size: 1.05rem; }
+header #help::before { content: ""; position: absolute; inset: .55rem; border: 2px solid currentColor; border-radius: 50%; }
+dialog.bubble { position: fixed; margin: 0; width: min(20rem, calc(100vw - 1.5rem)); overflow: visible; padding: 1rem; border: 3px solid var(--sun); }
+dialog.bubble::backdrop { background: rgb(0 0 0 / .5); }
+.bubble h2 { font-size: 1.3rem; margin: 0 0 .25rem; }
+.bubble p, .bubble ol { margin: .25rem 0; }
+.bubble.below::before, .bubble.above::before { content: ""; position: absolute; left: calc(var(--arrow) - 3px); translate: -50% 0; border: .75rem solid transparent; }
+.bubble.below::before { bottom: 100%; margin-bottom: 3px; border-bottom-color: var(--sun); }
+.bubble.above::before { top: 100%; margin-top: 3px; border-top-color: var(--sun); }
+.bubble .choices { max-height: 55vh; overflow: auto; }
+.lit { outline: 4px solid var(--sun); outline-offset: 3px; }
