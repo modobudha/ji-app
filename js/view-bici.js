@@ -236,9 +236,13 @@ export function periodic(list, km, { byKm, empty }) {
     sorted.length === 0 && h('p', { class: 'muted' }, empty),
     h('ul', { class: 'list' }, sorted.map(({ it, d }) => h('li', { class: `due ${d.state}` },
       h('div', null, h('strong', null, it.name),
-        h('small', null, d.state === 'nueva' ? d.text : `${d.state === 'toca' ? 'Toca ya' : d.state === 'pronto' ? 'Pronto' : 'Bien'}: ${d.text}`),
-        h('small', { class: 'muted' }, ['Cada', [it.everyDays && `${it.everyDays} días`, byKm && it.everyKm && `${it.everyKm} km`].filter(Boolean).join(' o ')].join(' '))),
-      h('button', { 'data-k': `ok-${it.id}`, onclick: () => { it.lastDate = t; it.lastKm = km; change(); toast(`${it.name}: apuntado.`); } }, 'Hecho'),
+        !it.everyDays && !it.everyKm ? h('small', null, 'Una sola vez') : [h('small', null, d.state === 'nueva' ? d.text : `${d.state === 'toca' ? 'Toca ya' : d.state === 'pronto' ? 'Pronto' : 'Bien'}: ${d.text}`),
+        h('small', { class: 'muted' }, ['Cada', [it.everyDays && `${it.everyDays} días`, byKm && it.everyKm && `${it.everyKm} km`].filter(Boolean).join(' o ')].join(' '))]),
+      h('button', { 'data-k': `ok-${it.id}`, onclick: () => {
+        // Lo de una sola vez se quita al hacerlo.
+        if (!it.everyDays && !it.everyKm) list.splice(list.indexOf(it), 1); else { it.lastDate = t; it.lastKm = km; }
+        change(); toast(`${it.name}: hecho.`);
+      } }, 'Hecho'),
       h('button', {
         class: 'ghost', 'aria-label': `Borrar ${it.name}`,
         onclick: () => { if (confirm(`¿Borrar "${it.name}"?`)) { list.splice(list.indexOf(it), 1); change(); } },

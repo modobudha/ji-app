@@ -10,15 +10,17 @@ import * as carnet from './view-carnet.js';
 import * as sesiones from './view-sesiones.js';
 import * as salsa from './salsa.js';
 import * as guide from './guide.js';
+import * as apunta from './view-apunta.js';
 import { pide } from './view-pide.js';
 import { cocina as kitchen } from './view-cocina.js';
 
 const views = {
   inicio: portada.inicio, grabar: grabar.grabar, semana: bici.semana, calendario: bici.calendario, bici: bici.bici,
-  compra: compra.compra, casa: casa.casa, salsa: casa.salsaView, ajustes: casa.ajustes, pide, cocina: kitchen,
+  compra: compra.compra, casa: casa.casa, salsa: casa.salsaView, ajustes: casa.ajustes, pide, cocina: kitchen, apunta: apunta.apunta,
 };
 // Una frase bajo el título de cada apartado.
 const LEADS = {
+  apunta: 'Di todo de una vez: compra, tareas, guardias, planes o salidas.',
   cocina: 'Pasa el audio de ama a pasos para cocinar.',
   pide: 'Escribe qué falla o qué quieres añadir, y le llega a su correo.',
   grabar: 'Aquí empiezas tu salida; Strava la graba.',
@@ -38,6 +40,7 @@ async function render() {
   const name = route();
   const mine = ++turn;
   document.body.dataset.view = name;
+  if (name !== 'apunta') apunta.cancel();
   if (name !== 'salsa' && salsa.playing()) salsa.stop();
   document.querySelectorAll('body > nav a, header a').forEach((a) => a.hash === `#${name}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (name !== shown) main.replaceChildren(h('p', { class: 'muted' }, 'Cargando…'));
@@ -48,7 +51,7 @@ async function render() {
   const key = document.activeElement?.dataset?.k;
   const open = name === shown ? [...main.querySelectorAll('details')].map((d) => d.open) : [];
   // Ilustración del apartado, con su color.
-  const art = !['inicio', 'ajustes', 'pide'].includes(name) && h('div', { class: `art art-${name}`, 'aria-hidden': 'true' }, h('i'));
+  const art = !['inicio', 'ajustes', 'pide', 'apunta'].includes(name) && h('div', { class: `art art-${name}`, 'aria-hidden': 'true' }, h('i'));
   main.replaceChildren(...[art, ...nodes].flat(Infinity).filter(Boolean));
   if (LEADS[name]) main.querySelector('h2')?.after(h('p', { class: 'lead' }, LEADS[name]));
   main.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; });
@@ -69,6 +72,7 @@ cocina.setRender(render);
 portada.setRender(render);
 sesiones.setRender(render);
 grabar.setRender(render);
+apunta.setRender(render);
 carnet.setRender(render);
 window.addEventListener('hashchange', render);
 document.getElementById('help').addEventListener('click', () => guide.help(route()));

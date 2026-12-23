@@ -63,16 +63,23 @@ function remember(item) {
   shop().known[k] = { name: item.name, section: item.section, img: item.img || old?.img, n: (old?.n || 0) + 1 };
 }
 
-function add(text) {
+/** Apunta en la lista sin avisar ni repintar; devuelve lo apuntado. */
+export function addToList(text) {
   const found = parse(text, shop().known);
-  if (!found.length) return toast('No he entendido ningún producto.');
   for (const f of found) {
     const same = shop().list.find((x) => !x.done && key(x.name) === key(f.name));
     if (same) same.qty = f.qty || same.qty;
     else shop().list.push({ id: newId(), ...f, done: false });
     if (!f.unsure) remember(f);
   }
-  const unsure = found.filter((f) => f.unsure).length;
+  return found.length;
+}
+
+function add(text) {
+  const before = shop().list.length;
+  if (!addToList(text)) return toast('No he entendido ningún producto.');
+  const found = parse(text, shop().known);
+  const unsure = shop().list.slice(before).filter((x) => x.unsure).length;
   toast(`Apuntado: ${found.length}.${unsure ? ` Con duda: ${unsure}.` : ''}`);
   change();
 }

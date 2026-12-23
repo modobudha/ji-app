@@ -4,7 +4,7 @@ import { state, save, h, toast } from './core.js';
 // Clave de web3forms.com ligada al correo que recibe. Está pensada para ir en la web.
 export const KEY = '26bc7ff9-ba87-4223-bb80-70119df9cbe1';
 // Su correo, puesto de antemano para que no tenga que escribir nada.
-const SENDERS = ['josuiturregui'].map((x) => [x, 'gmail.com'].join('@'));
+export const SENDERS = ['josuiturregui'].map((x) => [x, 'gmail.com'].join('@'));
 let busy = false;
 let other = false;
 

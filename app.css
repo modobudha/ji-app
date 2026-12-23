@@ -279,3 +279,13 @@ dialog.bubble::backdrop { background: rgb(0 0 0 / .5); }
 .bubble.above::before { top: 100%; margin-top: 3px; border-top-color: var(--sun); }
 .bubble .choices { max-height: 55vh; overflow: auto; }
 .lit { outline: 4px solid var(--sun); outline-offset: 3px; }
+
+/* Dime qué apunto */
+#talk { display: none; position: fixed; left: 50%; translate: -50% 0; bottom: calc(1rem + env(safe-area-inset-bottom)); align-items: center; gap: .6rem; white-space: nowrap; background: #16171a; color: #f5c400; border: 2px solid #f5c400; border-radius: 2rem; padding: .75rem 1.4rem; box-shadow: 0 .3rem 1.2rem #0008; font-family: var(--display); font-stretch: 79%; font-weight: 750; font-size: 1.45rem; line-height: 1; text-decoration: none; z-index: 2; }
+body[data-view="inicio"] #talk { display: flex; }
+body[data-view="inicio"] main { padding-bottom: 5rem; }
+body[data-view="inicio"] #toast { bottom: 6rem; }
+.big-mic { min-height: 4.5rem; font-size: 1.3rem; }
+.draft { display: flex; gap: .5rem; align-items: flex-start; }
+.draft > div { flex: 1; min-width: 0; display: grid; gap: .4rem; }
+.draft input, .draft textarea, .draft select { width: 100%; }

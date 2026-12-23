@@ -14,11 +14,17 @@ const TOUR = [
   ['.d-baile', 'Baile', 'Para practicar salsa y bachata.'],
   ['.d-casa', 'Casa', 'Tareas, recetas y fotos.'],
   ['.d-pide', 'Pídele a tu hijo', 'Si algo falla o quieres un cambio, escríbelo aquí.'],
+  ['#talk', 'Dime qué apunto', 'Toca y di de una vez la compra, tareas, guardias o planes. Lo revisas y confirmas.'],
   ['header a[href="#ajustes"]', 'Ajustes', 'Desde dónde sales, cuánto dura tu salida, Strava y la copia de tus datos.'],
   ['#help', 'Si te pierdes', 'Toca el interrogante cuando quieras. Dentro de cada apartado hay botones abajo para saltar de uno a otro.'],
 ];
 
 export const HELP = {
+  apunta: ['Dime qué apunto', [
+    ['.big-mic', 'Toca, di todo seguido y toca «He terminado».'],
+    ['#say', 'O escríbelo, si prefieres.'],
+    [null, 'Sale la lista por apartados. Corrígela o quita lo que sobre, y toca «Confirmar». Antes no se guarda nada.'],
+  ]],
   grabar: ['Salir en bici', [
     ['#main .go', 'Toca aquí y se abre Strava. Allí pulsa empezar; puedes bloquear el móvil.'],
     ['#main a[href="#bici"]', 'Al volver, aquí ves tus salidas si has conectado Strava.'],

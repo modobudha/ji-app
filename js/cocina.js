@@ -4,7 +4,7 @@ import { parse } from './compra.js';
 // Groq: plan gratuito y modelos abiertos. Whisper pasa el audio a texto y gpt-oss lo ordena.
 const API = 'https://api.groq.com/openai/v1';
 const EARS = 'whisper-large-v3';
-const MODEL = 'openai/gpt-oss-20b';
+export const MODEL = 'openai/gpt-oss-20b';
 const TYPES = { opus: 'audio/ogg', ogg: 'audio/ogg', m4a: 'audio/m4a', mp4: 'audio/m4a', mp3: 'audio/mp3', aac: 'audio/aac', wav: 'audio/wav', webm: 'audio/webm' };
 export const MAX_AUDIO = 25 * 1024 * 1024; // límite del plan gratuito
 
@@ -81,7 +81,7 @@ export function fromText(raw) {
 
 const EXT = { 'audio/ogg': 'ogg', 'audio/m4a': 'm4a', 'audio/mp3': 'mp3', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/webm': 'webm' };
 
-async function call(path, apiKey, body, headers) {
+export async function call(path, apiKey, body, headers) {
   let r;
   try {
     r = await fetch(API + path, { method: 'POST', headers: { authorization: `Bearer ${apiKey}`, ...headers }, body, signal: AbortSignal.timeout(90000) });
@@ -94,19 +94,23 @@ async function call(path, apiKey, body, headers) {
         : 'El servicio no responde. Prueba en un minuto.');
 }
 
+/** Audio (Blob con su tipo ya normalizado) a texto. */
+export async function transcribe(source, apiKey) {
+  const ext = EXT[source.type];
+  if (!ext) throw new Error('Este formato de audio no vale. Prueba pegando el texto.');
+  const form = new FormData();
+  form.append('file', source, `audio.${ext}`);
+  form.append('model', EARS);
+  form.append('language', 'es');
+  const said = (await call('/audio/transcriptions', apiKey, form)).text || '';
+  if (!said.trim()) throw new Error('No se oye nada en ese audio.');
+  return said;
+}
+
 /** source: un Blob de audio (con su tipo ya normalizado) o un texto. */
 export async function understand(source, apiKey) {
   let said = source;
-  if (typeof source !== 'string') {
-    const ext = EXT[source.type];
-    if (!ext) throw new Error('Este formato de audio no vale. Prueba pegando el texto.');
-    const form = new FormData();
-    form.append('file', source, `audio.${ext}`);
-    form.append('model', EARS);
-    form.append('language', 'es');
-    said = (await call('/audio/transcriptions', apiKey, form)).text || '';
-    if (!said.trim()) throw new Error('No se oye nada en ese audio.');
-  }
+  if (typeof source !== 'string') said = await transcribe(source, apiKey);
   const answer = await call('/chat/completions', apiKey, JSON.stringify({
     model: MODEL,
     messages: [{ role: 'system', content: PROMPT }, { role: 'user', content: said }],
